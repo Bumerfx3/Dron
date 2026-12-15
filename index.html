@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Логотип">
+<title>Генератор логотипов</title>
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236ea8fe'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='48' fill='url(%23g)'/%3E%3Ctext x='50' y='68' font-size='56' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EЛ%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0f1117; color: #e6e8ee; min-height: 100vh; padding: 16px;
+  }
+  h1 {
+    font-size: 20px; font-weight: 600; margin-bottom: 16px;
+    background: linear-gradient(90deg, #6ea8fe, #b388ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .app { display: grid; grid-template-columns: 340px 1fr; gap: 16px; max-width: 1320px; margin: 0 auto; }
+  @media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
+  .panel { background: #1a1d27; border: 1px solid #262a38; border-radius: 14px; padding: 14px; }
+  .panel h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #8b93a7; margin: 18px 0 8px; }
+  .panel h2:first-child { margin-top: 0; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: #aab2c5; margin-bottom: 4px; }
+  .field input[type="text"], .field select {
+    width: 100%; padding: 9px 10px; background: #12151d;
+    border: 1px solid #2b3040; border-radius: 8px; color: #e6e8ee; font-size: 14px; outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: #6ea8fe; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  input[type="color"] { width: 100%; height: 34px; padding: 2px; background: #12151d; border: 1px solid #2b3040; border-radius: 8px; cursor: pointer; }
+  input[type="range"] { width: 100%; accent-color: #6ea8fe; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #aab2c5; cursor: pointer; }
+  .check input { accent-color: #6ea8fe; width: 16px; height: 16px; }
+  .font-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; max-height: 180px; overflow-y: auto; padding: 2px; }
+  .font-grid::-webkit-scrollbar { width: 5px; }
+  .font-grid::-webkit-scrollbar-thumb { background: #2b3040; border-radius: 3px; }
+  .font-btn {
+    padding: 7px 5px; background: #12151d; border: 1px solid #262a38;
+    border-radius: 7px; cursor: pointer; color: #e6e8ee; font-size: 12px;
+    text-align: center; transition: .12s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .font-btn:hover { border-color: #6ea8fe; }
+  .font-btn.active { border-color: #6ea8fe; background: #1e2638; box-shadow: 0 0 0 2px #6ea8fe40; }
+  .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; max-height: 170px; overflow-y: auto; padding: 2px; }
+  .palette-grid::-webkit-scrollbar { width: 5px; }
+  .palette-grid::-webkit-scrollbar-thumb { background: #2b3040; border-radius: 3px; }
+  .palette-btn { aspect-ratio: 1.4; border: 2px solid transparent; border-radius: 7px; cursor: pointer; padding: 0; overflow: hidden; position: relative; transition: .12s; }
+  .palette-btn:hover { transform: scale(1.05); }
+  .palette-btn.active { border-color: #6ea8fe; box-shadow: 0 0 0 2px #6ea8fe50; }
+  .palette-btn .swatches { display: flex; width: 100%; height: 100%; }
+  .palette-btn .swatches span { flex: 1; }
+  .palette-name { position: absolute; bottom: 0; left: 0; right: 0; font-size: 8px; padding: 1px 3px; background: rgba(0,0,0,.6); color: #fff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .icon-tab { font-size: 11px; padding: 5px 8px; border-radius: 6px; background: #232838; color: #aab2c5; border: none; cursor: pointer; }
+  .icon-tab.active { background: #6ea8fe; color: #0b0d12; font-weight: 600; }
+  .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; max-height: 170px; overflow-y: auto; padding: 2px; }
+  .icon-grid::-webkit-scrollbar { width: 5px; }
+  .icon-grid::-webkit-scrollbar-thumb { background: #2b3040; border-radius: 3px; }
+  .icon-btn { aspect-ratio: 1; background: #12151d; border: 1px solid #262a38; border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 5px; transition: .12s; }
+  .icon-btn:hover { border-color: #6ea8fe; }
+  .icon-btn.active { border-color: #6ea8fe; background: #1e2638; box-shadow: 0 0 0 2px #6ea8fe40; }
+  .icon-btn svg { width: 100%; height: 100%; }
+  .previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+  .preview-card { background: #12151d; border: 1px solid #262a38; border-radius: 10px; padding: 10px; text-align: center; }
+  .preview-card .box {
+    display: flex; align-items: center; justify-content: center; min-height: 80px; border-radius: 8px; margin-bottom: 6px;
+    background-image: linear-gradient(45deg, #1e2230 25%, transparent 25%), linear-gradient(-45deg, #1e2230 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1e2230 75%), linear-gradient(-45deg, transparent 75%, #1e2230 75%);
+    background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  }
+  .preview-card .label { font-size: 10px; color: #8b93a7; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; transition: .15s; }
+  .btn-primary { background: linear-gradient(90deg, #6ea8fe, #8b7bff); color: #0b0d12; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-ghost { background: #232838; color: #e6e8ee; margin-top: 8px; }
+  .btn-ghost:hover { background: #2b3144; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .status { font-size: 11px; color: #7ee787; margin-top: 6px; min-height: 14px; }
+  .hint { font-size: 10px; color: #6b7387; margin-top: 5px; line-height: 1.5; }
+  .upload-box { display: flex; align-items: center; justify-content: center; height: 36px; border: 1px dashed #2b3040; border-radius: 8px; font-size: 12px; color: #8b93a7; cursor: pointer; margin-top: 8px; }
+  .upload-box:hover { border-color: #6ea8fe; color: #6ea8fe; }
+  #fileInput { display: none; }
+  .clear-icon { font-size: 11px; color: #ff7b72; background: none; border: none; cursor: pointer; padding: 4px 0; margin-top: 4px; }
+  .install-bar {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #1e2638; border: 1px solid #6ea8fe; border-radius: 10px;
+    padding: 12px 20px; font-size: 13px; color: #e6e8ee; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,.5); display: none; z-index: 100; align-items: center; gap: 10px;
+  }
+  .install-bar.show { display: flex; }
+  .install-bar button { background: #6ea8fe; color: #0b0d12; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 600; cursor: pointer; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<h1>🎨 Генератор логотипов</h1>
+
+<div class="app">
+  <div class="panel">
+    <h2>Текст</h2>
+    <div class="field"><input type="text" id="text" value="A" maxlength="3" placeholder="1–3 символа"></div>
+    <h2>Шрифт</h2>
+    <div class="font-grid" id="fontGrid"></div>
+    <div class="field" style="margin-top:8px"><label>Жирность: <span id="weightVal">700</span></label><input type="range" id="weight" min="100" max="900" step="100" value="700"></div>
+    <div class="field"><label>Размер текста: <span id="fontSizeVal">50</span>%</label><input type="range" id="fontSize" min="15" max="80" value="50"></div>
+    <h2>Палитра</h2>
+    <div class="palette-grid" id="paletteGrid"></div>
+    <h2>Иконка</h2>
+    <div class="icon-tabs" id="iconTabs"></div>
+    <div class="icon-grid" id="iconGrid"></div>
+    <label class="upload-box" for="fileInput">📁 Своя картинка</label>
+    <input type="file" id="fileInput" accept="image/*">
+    <button class="clear-icon" id="clearIcon">✕ Убрать</button>
+    <div class="field" style="margin-top:8px"><label>Размер иконки: <span id="iconSizeVal">55</span>%</label><input type="range" id="iconSize" min="10" max="100" value="55"></div>
+    <div class="field"><label>Позиция</label><select id="iconPos"><option value="center">Сверху</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="left">Слева</option><option value="right">Справа</option></select></div>
+    <div class="field"><label class="check"><input type="checkbox" id="useIconColor" checked> В цвет текста</label></div>
+    <h2>Форма и цвета</h2>
+    <div class="field"><select id="shape"><option value="circle">Круг</option><option value="rounded">Скруглённый квадрат</option><option value="square">Квадрат</option><option value="hexagon">Шестиугольник</option></select></div>
+    <div class="field row"><div><label>Фон</label><input type="color" id="bgColor" value="#6ea8fe"></div><div><label>Второй</label><input type="color" id="bgColor2" value="#8b7bff"></div></div>
+    <div class="field"><label>Текст / иконка</label><input type="color" id="textColor" value="#ffffff"></div>
+    <div class="field"><label class="check"><input type="checkbox" id="useGradient" checked> Градиент</label></div>
+    <div class="field"><label class="check"><input type="checkbox" id="transparentBg"> Прозрачный фон</label></div>
+    <h2>Экспорт</h2>
+    <div class="field"><label>Размер: <span id="sizeVal">256</span> px</label><input type="range" id="previewSize" min="32" max="512" step="8" value="256"></div>
+    <button class="btn btn-primary" id="downloadPng">⬇ Скачать PNG</button>
+    <button class="btn btn-ghost" id="downloadAll">📦 Набор фавиконов</button>
+    <div class="status" id="status"></div>
+  </div>
+  <div class="panel">
+    <h2>Предпросмотр</h2>
+    <div class="previews">
+      <div class="preview-card"><div class="box"><canvas id="previewMain" width="256" height="256"></canvas></div><div class="label" id="labelMain">256×256</div></div>
+      <div class="preview-card"><div class="box"><canvas id="preview64" width="64" height="64"></canvas></div><div class="label">64×64</div></div>
+      <div class="preview-card"><div class="box"><canvas id="preview32" width="32" height="32"></canvas></div><div class="label">32×32</div></div>
+      <div class="preview-card"><div class="box"><canvas id="preview16" width="16" height="16"></canvas></div><div class="label">16×16</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="install-bar" id="installBar"><span>Установить приложение?</span><button id="installBtn">Установить</button></div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const FONTS = [
+    { name: "Sans", css: "system-ui, sans-serif" }, { name: "Arial", css: "Arial, Helvetica, sans-serif" },
+    { name: "Verdana", css: "Verdana, Geneva, sans-serif" }, { name: "Tahoma", css: "Tahoma, Geneva, sans-serif" },
+    { name: "Trebuchet", css: "'Trebuchet MS', sans-serif" }, { name: "Calibri", css: "Calibri, sans-serif" },
+    { name: "Segoe UI", css: "'Segoe UI', sans-serif" }, { name: "Roboto", css: "Roboto, sans-serif" },
+    { name: "Helvetica", css: "Helvetica, Arial, sans-serif" }, { name: "Impact", css: "Impact, sans-serif" },
+    { name: "Arial Black", css: "'Arial Black', sans-serif" }, { name: "Franklin", css: "'Franklin Gothic Medium', sans-serif" },
+    { name: "Georgia", css: "Georgia, serif" }, { name: "Times", css: "'Times New Roman', Times, serif" },
+    { name: "Garamond", css: "Garamond, serif" }, { name: "Palatino", css: "'Palatino Linotype', Palatino, serif" },
+    { name: "Bookman", css: "'Bookman Old Style', serif" }, { name: "Cambria", css: "Cambria, serif" },
+    { name: "Baskerville", css: "Baskerville, serif" }, { name: "Courier", css: "'Courier New', Courier, monospace" },
+    { name: "Consolas", css: "Consolas, monospace" }, { name: "Monaco", css: "Monaco, monospace" },
+    { name: "Lucida Mono", css: "'Lucida Console', monospace" }, { name: "Andale Mono", css: "'Andale Mono', monospace" },
+    { name: "Comic Sans", css: "'Comic Sans MS', cursive" }, { name: "Brush Script", css: "'Brush Script MT', cursive" },
+    { name: "Lucida Hand", css: "'Lucida Handwriting', cursive" }, { name: "Papyrus", css: "Papyrus, fantasy" },
+    { name: "Copperplate", css: "Copperplate, fantasy" }, { name: "Optima", css: "Optima, sans-serif" },
+    { name: "Futura", css: "Futura, sans-serif" }, { name: "Gill Sans", css: "'Gill Sans', sans-serif" },
+  ];
+
+  const PALETTES = [
+    { name: "Ocean", bg: "#6ea8fe", bg2: "#8b7bff", text: "#ffffff" }, { name: "Sunset", bg: "#ff7e5f", bg2: "#feb47b", text: "#ffffff" },
+    { name: "Candy", bg: "#ff6ec4", bg2: "#7873f5", text: "#ffffff" }, { name: "Forest", bg: "#2e7d32", bg2: "#81c784", text: "#ffffff" },
+    { name: "Fire", bg: "#f12711", bg2: "#f5af19", text: "#ffffff" }, { name: "Mint", bg: "#00b09b", bg2: "#96c93d", text: "#ffffff" },
+    { name: "Royal", bg: "#141e30", bg2: "#243b55", text: "#ffffff" }, { name: "Lavender", bg: "#a18cd1", bg2: "#fbc2eb", text: "#2d1b4e" },
+    { name: "Gold", bg: "#f7971e", bg2: "#ffd200", text: "#3a2c00" }, { name: "Blood", bg: "#8e0e00", bg2: "#1f1c18", text: "#ffffff" },
+    { name: "Aqua", bg: "#13547a", bg2: "#80d0c7", text: "#ffffff" }, { name: "Berry", bg: "#c31432", bg2: "#240b36", text: "#ffffff" },
+    { name: "Peach", bg: "#ffecd2", bg2: "#fcb69f", text: "#6b3a2e" }, { name: "Sky", bg: "#2193b0", bg2: "#6dd5ed", text: "#ffffff" },
+    { name: "Grape", bg: "#4a00e0", bg2: "#8e2de2", text: "#ffffff" }, { name: "Emerald", bg: "#134e5e", bg2: "#71b280", text: "#ffffff" },
+    { name: "Rose", bg: "#ee9ca7", bg2: "#ffdde1", text: "#6b1e2d" }, { name: "Midnight", bg: "#0f2027", bg2: "#2c5364", text: "#ffffff" },
+    { name: "Coral", bg: "#ff512f", bg2: "#dd2476", text: "#ffffff" }, { name: "Lime", bg: "#a8e063", bg2: "#56ab2f", text: "#1d3a0b" },
+    { name: "Coffee", bg: "#3e2723", bg2: "#6d4c41", text: "#ffe0b2" }, { name: "Ice", bg: "#e0eafc", bg2: "#cfdef3", text: "#1e3a8a" },
+    { name: "Neon", bg: "#00f260", bg2: "#0575e6", text: "#ffffff" }, { name: "Twilight", bg: "#654ea3", bg2: "#eaafc8", text: "#ffffff" },
+    { name: "Sand", bg: "#d4a373", bg2: "#faedcd", text: "#3d2c1e" }, { name: "Steel", bg: "#485563", bg2: "#29323c", text: "#ffffff" },
+    { name: "Cherry", bg: "#eb3349", bg2: "#f45c43", text: "#ffffff" }, { name: "Teal", bg: "#004e92", bg2: "#00c6ff", text: "#ffffff" },
+    { name: "Plum", bg: "#41295a", bg2: "#2f0743", text: "#ffd1ff" }, { name: "Olive", bg: "#606c38", bg2: "#283618", text: "#fefae0" },
+    { name: "Mango", bg: "#fbd786", bg2: "#f7797d", text: "#3d1e1e" }, { name: "Blueberry", bg: "#1e3c72", bg2: "#2a5298", text: "#ffffff" },
+  ];
+
+  const ICON_LIBRARY = {
+    "Геометрия": [
+      { id: "circle", svg: '<circle cx="12" cy="12" r="9"/>' },
+      { id: "square", svg: '<rect x="4" y="4" width="16" height="16" rx="2"/>' },
+      { id: "triangle", svg: '<polygon points="12,4 21,20 3,20"/>' },
+      { id: "diamond", svg: '<polygon points="12,3 21,12 12,21 3,12"/>' },
+      { id: "hex", svg: '<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/>' },
+      { id: "star", svg: '<polygon points="12,3 14.8,9.5 21.8,10.2 16.6,14.8 18.2,21.5 12,17.8 5.8,21.5 7.4,14.8 2.2,10.2 9.2,9.5"/>' },
+      { id: "plus", svg: '<rect x="10" y="4" width="4" height="16" rx="1"/><rect x="4" y="10" width="16" height="4" rx="1"/>' },
+      { id: "cross", svg: '<path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>' },
+      { id: "arrow", svg: '<path d="M4 12 H18 M13 7 L18 12 L13 17" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "chevron", svg: '<path d="M8 5 L16 12 L8 19" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "layers", svg: '<path d="M12 3 L21 8 L12 13 L3 8 Z"/><path d="M3 12 L12 17 L21 12" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 16 L12 21 L21 16" stroke="currentColor" stroke-width="2" fill="none"/>' },
+      { id: "cube", svg: '<path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7.5 L12 12 L20 7.5 M12 12 V21" stroke="currentColor" stroke-width="2" fill="none"/>' },
+    ],
+    "Природа": [
+      { id: "leaf", svg: '<path d="M5 19 C5 10 12 5 20 5 C20 13 15 20 5 19 Z"/>' },
+      { id: "tree", svg: '<path d="M12 3 L18 11 H14 L19 18 H5 L10 11 H6 Z"/><rect x="11" y="18" width="2" height="3"/>' },
+      { id: "sun", svg: '<circle cx="12" cy="12" r="4"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></g>' },
+      { id: "moon", svg: '<path d="M20 14 A8 8 0 1 1 10 4 A6.5 6.5 0 0 0 20 14 Z"/>' },
+      { id: "mountain", svg: '<polygon points="2,20 9,8 13,14 16,10 22,20"/>' },
+      { id: "water", svg: '<path d="M12 3 C12 3 6 10 6 14 A6 6 0 0 0 18 14 C18 10 12 3 12 3 Z"/>' },
+      { id: "flower", svg: '<circle cx="12" cy="12" r="2.5"/><g><ellipse cx="12" cy="6" rx="2.5" ry="3.5"/><ellipse cx="12" cy="18" rx="2.5" ry="3.5"/><ellipse cx="6" cy="12" rx="3.5" ry="2.5"/><ellipse cx="18" cy="12" rx="3.5" ry="2.5"/></g>' },
+      { id: "snowflake", svg: '<g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></g>' },
+      { id: "cloud", svg: '<path d="M7 18 A5 5 0 0 1 7 8 A6 6 0 0 1 18 9 A4 4 0 0 1 18 18 Z"/>' },
+      { id: "fire", svg: '<path d="M12 2 C12 2 8 7 8 11 A4 4 0 0 0 16 11 C16 9 14 7 14 7 C14 7 17 9 17 13 A5 5 0 0 1 7 13 C7 9 12 2 12 2 Z"/>' },
+      { id: "feather", svg: '<path d="M20 4 C14 4 8 8 6 16 L4 20 L8 18 C16 16 20 10 20 4 Z M6 16 L14 8" stroke="currentColor" stroke-width="1.5" fill="none"/>' },
+    ],
+    "Техно": [
+      { id: "code", svg: '<path d="M8 7 L3 12 L8 17 M16 7 L21 12 L16 17 M14 5 L10 19" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "terminal", svg: '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 10 L10 12 L7 14 M13 14 H17" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>' },
+      { id: "chip", svg: '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="3" x2="10" y2="7"/><line x1="14" y1="3" x2="14" y2="7"/><line x1="10" y1="17" x2="10" y2="21"/><line x1="14" y1="17" x2="14" y2="21"/><line x1="3" y1="10" x2="7" y2="10"/><line x1="3" y1="14" x2="7" y2="14"/><line x1="17" y1="10" x2="21" y2="10"/><line x1="17" y1="14" x2="21" y2="14"/></g>' },
+      { id: "wifi", svg: '<path d="M2 9 A14 14 0 0 1 22 9 M5 13 A10 10 0 0 1 19 13 M8 17 A5 5 0 0 1 16 17" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="20" r="1.5"/>' },
+      { id: "rocket", svg: '<path d="M12 2 C16 6 17 12 15 16 L12 21 L9 16 C7 12 8 6 12 2 Z"/><circle cx="12" cy="10" r="1.5" fill="#0f1117"/>' },
+      { id: "robot", svg: '<rect x="5" y="8" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="13" r="1.5"/><circle cx="15" cy="13" r="1.5"/><line x1="12" y1="4" x2="12" y2="8" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="3" r="1.5"/>' },
+      { id: "gear", svg: '<path d="M12 8 A4 4 0 1 0 12 16 A4 4 0 0 0 12 8 Z M12 2 L13 5 L15 4 L16 6 L19 6 L19 9 L22 10 L21 13 L22 16 L19 16 L18 18 L16 18 L15 20 L13 19 L12 22 L11 19 L9 20 L8 18 L6 18 L5 16 L2 16 L3 13 L2 10 L5 9 L5 6 L8 6 L9 4 L11 5 Z"/>' },
+      { id: "monitor", svg: '<rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="21" x2="16" y2="21" stroke="currentColor" stroke-width="2"/><line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" stroke-width="2"/>' },
+      { id: "battery", svg: '<rect x="2" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="21" y="10" width="2" height="4"/><rect x="4" y="9" width="10" height="6"/>' },
+      { id: "cursor", svg: '<polygon points="5,3 5,19 9,15 12,21 14,20 11,14 17,14"/>' },
+      { id: "puzzle", svg: '<path d="M4 4 H10 A2 2 0 0 1 12 6 A2 2 0 0 1 14 4 H20 V10 A2 2 0 0 1 18 12 A2 2 0 0 1 20 14 V20 H14 A2 2 0 0 1 12 18 A2 2 0 0 1 10 20 H4 V14 A2 2 0 0 1 6 12 A2 2 0 0 1 4 10 Z"/>' },
+      { id: "link", svg: '<path d="M10 14 A4 4 0 0 0 16 14 L19 11 A4 4 0 0 0 13 5 L12 6 M14 10 A4 4 0 0 0 8 10 L5 13 A4 4 0 0 0 11 19 L12 18" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>' },
+    ],
+    "Бизнес": [
+      { id: "crown", svg: '<path d="M3 18 L5 8 L9 12 L12 6 L15 12 L19 8 L21 18 Z"/>' },
+      { id: "briefcase", svg: '<rect x="3" y="7" width="18" height="13" rx="2"/><rect x="9" y="4" width="6" height="4" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      { id: "chart", svg: '<rect x="4" y="12" width="3" height="8"/><rect x="10" y="8" width="3" height="12"/><rect x="16" y="4" width="3" height="16"/>' },
+      { id: "target", svg: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5"/>' },
+      { id: "shield", svg: '<path d="M12 2 L20 5 V11 C20 16 16 20 12 22 C8 20 4 16 4 11 V5 Z"/>' },
+      { id: "lock", svg: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V8 A4 4 0 0 1 16 8 V11" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      { id: "key", svg: '<circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12 L20 3 M16 7 L19 10 M18 5 L21 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+      { id: "coin", svg: '<circle cx="12" cy="12" r="9"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#0f1117">$</text>' },
+      { id: "handshake", svg: '<path d="M2 12 L7 7 L12 11 L17 7 L22 12 L17 17 L12 13 L7 17 Z"/>' },
+      { id: "flag", svg: '<line x1="5" y1="3" x2="5" y2="21" stroke="currentColor" stroke-width="2.2"/><path d="M5 4 L19 7 L15 11 L19 15 L5 15 Z"/>' },
+      { id: "award", svg: '<circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 14 L6 22 L12 19 L18 22 L16 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' },
+      { id: "globe", svg: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="2"/><line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2"/>' },
+    ],
+    "Символы": [
+      { id: "heart", svg: '<path d="M12 21 C12 21 3 14 3 8.5 A4.5 4.5 0 0 1 12 6 A4.5 4.5 0 0 1 21 8.5 C21 14 12 21 12 21 Z"/>' },
+      { id: "check", svg: '<path d="M4 12 L10 18 L20 6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "infinity", svg: '<path d="M6 12 A3 3 0 1 1 9 15 L15 9 A3 3 0 1 1 18 12 A3 3 0 1 1 15 15 L9 9 A3 3 0 1 1 6 12 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>' },
+      { id: "eye", svg: '<path d="M2 12 C6 5 18 5 22 12 C18 19 6 19 2 12 Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3"/>' },
+      { id: "brain", svg: '<path d="M12 4 A4 4 0 0 0 8 8 A3 3 0 0 0 7 14 A4 4 0 0 0 12 18 Z M12 4 A4 4 0 0 1 16 8 A3 3 0 0 1 17 14 A4 4 0 0 1 12 18 Z" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      { id: "bulb", svg: '<path d="M12 3 A7 7 0 0 0 8 15 V17 H16 V15 A7 7 0 0 0 12 3 Z"/><rect x="8" y="18" width="8" height="2"/><rect x="9" y="21" width="6" height="1.5"/>' },
+      { id: "bell", svg: '<path d="M6 17 V11 A6 6 0 0 1 18 11 V17 L20 19 H4 Z"/><circle cx="12" cy="21" r="1.5"/>' },
+      { id: "smile", svg: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.3"/><circle cx="15" cy="10" r="1.3"/><path d="M8 14 Q12 18 16 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+      { id: "music", svg: '<path d="M9 18 V5 L19 3 V16" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>' },
+      { id: "camera", svg: '<path d="M3 8 H7 L9 5 H15 L17 8 H21 V19 H3 Z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      { id: "pencil", svg: '<path d="M4 20 L6 14 L16 4 L20 8 L10 18 Z"/><path d="M16 4 L20 8" stroke="currentColor" stroke-width="2"/>' },
+      { id: "bookmark", svg: '<path d="M6 3 H18 V21 L12 17 L6 21 Z"/>' },
+    ]
+  };
+
+  let selectedFont = FONTS[0];
+  let selectedIcon = ICON_LIBRARY['Геометрия'][0];
+  let customImage = null;
+
+  const fontGrid = $('fontGrid');
+  FONTS.forEach((f, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'font-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = f.name; btn.style.fontFamily = f.css;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); selectedFont = f; updatePreviews();
+    });
+    fontGrid.appendChild(btn);
+  });
+
+  const paletteGrid = $('paletteGrid');
+  PALETTES.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'palette-btn' + (i === 0 ? ' active' : '');
+    btn.title = p.name;
+    btn.innerHTML = `<div class="swatches"><span style="background:${p.bg}"></span><span style="background:${p.bg2}"></span><span style="background:${p.text}"></span></div><div class="palette-name">${p.name}</div>`;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.palette-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      $('bgColor').value = p.bg; $('bgColor2').value = p.bg2; $('textColor').value = p.text;
+      $('useGradient').checked = true; updatePreviews();
+    });
+    paletteGrid.appendChild(btn);
+  });
+
+  const tabsEl = $('iconTabs'), gridEl = $('iconGrid');
+  Object.keys(ICON_LIBRARY).forEach((cat, i) => {
+    const tab = document.createElement('button');
+    tab.className = 'icon-tab' + (i === 0 ? ' active' : '');
+    tab.textContent = cat;
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.icon-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active'); renderGrid(cat);
+    });
+    tabsEl.appendChild(tab);
+  });
+
+  function renderGrid(cat) {
+    gridEl.innerHTML = '';
+    ICON_LIBRARY[cat].forEach(icon => {
+      const btn = document.createElement('button');
+      btn.className = 'icon-btn';
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor">${icon.svg}</svg>`;
+      btn.style.color = '#e6e8ee';
+      if (selectedIcon && selectedIcon.id === icon.id) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); selectedIcon = icon; customImage = null; updatePreviews();
+      });
+      gridEl.appendChild(btn);
+    });
+  }
+  renderGrid('Геометрия');
+
+  $('fileInput').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        customImage = img; selectedIcon = null;
+        document.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('active'));
+        updatePreviews();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('clearIcon').addEventListener('click', () => {
+    selectedIcon = null; customImage = null;
+    document.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('active'));
+    $('fileInput').value = ''; updatePreviews();
+  });
+
+  function getOptions() {
+    return {
+      text: $('text').value, font: selectedFont.css, weight: $('weight').value, fontSize: +$('fontSize').value,
+      iconSize: +$('iconSize').value, useIconColor: $('useIconColor').checked, iconPos: $('iconPos').value,
+      shape: $('shape').value, bgColor: $('bgColor').value, bgColor2: $('bgColor2').value,
+      textColor: $('textColor').value, useGradient: $('useGradient').checked, transparentBg: $('transparentBg').checked,
+    };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawShape(ctx, size, shape) {
+    const cx = size / 2, cy = size / 2, r = size / 2; ctx.beginPath();
+    if (shape === 'circle') ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    else if (shape === 'rounded') roundRect(ctx, 0, 0, size, size, size * 0.22);
+    else if (shape === 'square') ctx.rect(0, 0, size, size);
+    else if (shape === 'hexagon') {
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 2;
+        const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    }
+  }
+
+  function drawLogoAsync(canvas, size, opts) {
+    return new Promise(resolve => {
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, size, size);
+      if (!opts.transparentBg) {
+        drawShape(ctx, size, opts.shape);
+        if (opts.useGradient) {
+          const g = ctx.createLinearGradient(0, 0, size, size);
+          g.addColorStop(0, opts.bgColor); g.addColorStop(1, opts.bgColor2);
+          ctx.fillStyle = g;
+        } else ctx.fillStyle = opts.bgColor;
+        ctx.fill();
+      }
+      const cx = size / 2, cy = size / 2;
+      const iconPx = size * (opts.iconSize / 100);
+      const hasText = opts.text.trim() !== '';
+      const hasIcon = !!(selectedIcon || customImage);
+      let iconCX = cx, iconCY = cy, textCX = cx, textCY = cy;
+      if (hasText && hasIcon) {
+        const shift = iconPx * 0.42;
+        if (opts.iconPos === 'top' || opts.iconPos === 'center') { iconCY = cy - shift; textCY = cy + iconPx * 0.42; }
+        else if (opts.iconPos === 'bottom') { iconCY = cy + shift; textCY = cy - iconPx * 0.32; }
+        else if (opts.iconPos === 'left') { iconCX = cx - shift; textCX = cx + iconPx * 0.42; }
+        else if (opts.iconPos === 'right') { iconCX = cx + shift; textCX = cx - iconPx * 0.42; }
+      }
+      const finish = () => { drawText(ctx, size, opts, textCX, textCY, hasIcon); resolve(); };
+      if (hasIcon) {
+        if (customImage) {
+          const ratio = customImage.width / customImage.height;
+          let w = iconPx, h = iconPx;
+          if (ratio > 1) h = w / ratio; else w = h * ratio;
+          ctx.drawImage(customImage, iconCX - w / 2, iconCY - h / 2, w, h);
+          finish();
+        } else {
+          const color = opts.useIconColor ? opts.textColor : '#ffffff';
+          const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="${color}" style="color:${color}">${selectedIcon.svg}</svg>`;
+          const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, iconCX - iconPx / 2, iconCY - iconPx / 2, iconPx, iconPx);
+            URL.revokeObjectURL(url); finish();
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); finish(); };
+          img.src = url;
+        }
+      } else finish();
+    });
+  }
+
+  function drawText(ctx, size, opts, cx, cy, hasIcon) {
+    const chars = opts.text.trim(); if (!chars) return;
+    const factor = hasIcon ? 0.7 : 1;
+    let fSize = size * (opts.fontSize / 100) * factor;
+    if (chars.length === 2) fSize *= 0.78; else if (chars.length === 3) fSize *= 0.62;
+    ctx.font = `${opts.weight} ${fSize}px ${opts.font}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = opts.textColor;
+    ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = size * 0.03; ctx.shadowOffsetY = size * 0.015;
+    ctx.fillText(chars, cx, cy + size * 0.02);
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+
+  async function updatePreviews() {
+    const opts = getOptions(); const ps = +$('previewSize').value;
+    await drawLogoAsync($('previewMain'), ps, opts);
+    $('labelMain').textContent = `${ps}×${ps}`;
+    await drawLogoAsync($('preview64'), 64, opts);
+    await drawLogoAsync($('preview32'), 32, opts);
+    await drawLogoAsync($('preview16'), 16, opts);
+    $('status').textContent = '';
+  }
+
+  const canvasToBlob = c => new Promise(res => c.toBlob(res, 'image/png'));
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function downloadSingle() {
+    const size = +$('previewSize').value;
+    const canvas = document.createElement('canvas');
+    await drawLogoAsync(canvas, size, getOptions());
+    downloadBlob(await canvasToBlob(canvas), `logo-${size}.png`);
+    $('status').textContent = `✅ Скачан logo-${size}.png`;
+  }
+
+  async function downloadSet() {
+    const sizes = [16, 32, 48, 64, 180, 192, 512];
+    const btn = $('downloadAll'); btn.disabled = true;
+    for (const size of sizes) {
+      const canvas = document.createElement('canvas');
+      await drawLogoAsync(canvas, size, getOptions());
+      downloadBlob(await canvasToBlob(canvas), `favicon-${size}x${size}.png`);
+      $('status').textContent = `⏳ Экспорт ${size}×${size}…`;
+      await new Promise(r => setTimeout(r, 150));
+    }
+    $('status').textContent = `✅ Набор скачан`; btn.disabled = false;
+  }
+
+  const inputIds = ['text','weight','fontSize','iconSize','useIconColor','iconPos','shape','bgColor','bgColor2','textColor','useGradient','transparentBg','previewSize'];
+  inputIds.forEach(id => {
+    $(id).addEventListener('input', () => {
+      if (id === 'weight') $('weightVal').textContent = $('weight').value;
+      if (id === 'fontSize') $('fontSizeVal').textContent = $('fontSize').value;
+      if (id === 'iconSize') $('iconSizeVal').textContent = $('iconSize').value;
+      if (id === 'previewSize') $('sizeVal').textContent = $('previewSize').value;
+      updatePreviews();
+    });
+  });
+
+  $('downloadPng').addEventListener('click', downloadSingle);
+  $('downloadAll').addEventListener('click', downloadSet);
+  $('weightVal').textContent = $('weight').value;
+  $('fontSizeVal').textContent = $('fontSize').value;
+  $('iconSizeVal').textContent = $('iconSize').value;
+  $('sizeVal').textContent = $('previewSize').value;
+  updatePreviews();
+
+  // === Встроенный манифест через Blob (не нужен отдельный файл!) ===
+  const manifest = {
+    name: "Генератор логотипов",
+    short_name: "Логотип",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#0f1117",
+    theme_color: "#0f1117",
+    icons: [{
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236ea8fe'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='256' cy='256' r='248' fill='url(%23g)'/%3E%3Ctext x='256' y='350' font-size='290' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EЛ%3C/text%3E%3C/svg%3E",
+      sizes: "512x512", type: "image/svg+xml", purpose: "any maskable"
+    }]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+  const manifestUrl = URL.createObjectURL(manifestBlob);
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = manifestUrl;
+  document.head.appendChild(link);
+
+  // === Кнопка установки ===
+  let deferredPrompt = null;
+  const installBar = $('installBar');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e;
+    installBar.classList.add('show');
+  });
+  $('installBtn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') installBar.classList.remove('show');
+    deferredPrompt = null;
+  });
+})();
+</script>
+</body>
+</html>
